@@ -1,0 +1,54 @@
+<controls:FluentWindow x:Class="M918DAB_Formatter.Views.MainWindow"
+                       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                       xmlns:controls="clr-namespace:M918DAB_Formatter.Controls"
+                       xmlns:viewModels="clr-namespace:M918DAB_Formatter.ViewModels"
+                       xmlns:views="clr-namespace:M918DAB_Formatter.Views"
+                       mc:Ignorable="d"
+                       d:DataContext="{d:DesignInstance viewModels:MainViewModel}"
+                       Title="M-918DAB Formatter"
+                       Width="1080"
+                       Height="720"
+                       MinWidth="880"
+                       MinHeight="480"
+                       WindowStartupLocation="CenterScreen"
+                       AllowDrop="True"
+                       DragEnter="Window_DragOver"
+                       DragOver="Window_DragOver"
+                       DragLeave="Window_DragLeave"
+                       Drop="Window_Drop">
+    <Window.TaskbarItemInfo>
+        <TaskbarItemInfo ProgressState="{Binding TaskbarState}" ProgressValue="{Binding TaskbarProgress}" />
+    </Window.TaskbarItemInfo>
+    <Window.InputBindings>
+        <KeyBinding Key="F5" Command="{Binding Sorter.ReloadCommand}" />
+    </Window.InputBindings>
+
+    <DockPanel x:Name="RootPanel" Margin="16,0,16,16">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+            <Border Style="{StaticResource Segments}" Margin="0,0,16,0">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Style="{StaticResource Segment}" Content="File sorter" Tag="&#xE8CB;" IsChecked="{Binding IsSorterShown}" ToolTip="Puts the files on a USB stick in the order the M-918DAB should play them." />
+                    <RadioButton Style="{StaticResource Segment}" Content="Audio splitter" Tag="&#xE8C6;" IsChecked="{Binding IsSplitterShown}" ToolTip="Cuts long recordings into parts of the same length." />
+                </StackPanel>
+            </Border>
+            <StackPanel Orientation="Horizontal" Visibility="{Binding IsSorterShown, Converter={StaticResource VisibleIfTrue}}">
+                <Button Content="Select folder" Tag="&#xE838;" Command="{Binding Sorter.SelectFolderCommand}" Style="{StaticResource GlyphButton}" Margin="0,0,8,0" ToolTip="Select a USB drive, or a folder on it. You can also drop it onto the window." />
+                <Button Content="Reload" Tag="&#xE72C;" Command="{Binding Sorter.ReloadCommand}" Style="{StaticResource ToolBarButton}" ToolTip="Read the drive again (F5)." />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Visibility="{Binding IsSplitterShown, Converter={StaticResource VisibleIfTrue}}">
+                <Button Content="Add files" Tag="&#xE8E5;" Command="{Binding Splitter.AddFilesCommand}" Style="{StaticResource GlyphButton}" Margin="0,0,8,0" ToolTip="Add audio files to the list. You can also drop files and folders onto the list." />
+                <Button Content="Add folder" Tag="&#xE8F4;" Command="{Binding Splitter.AddFolderCommand}" Style="{StaticResource GlyphButton}" Margin="0,0,16,0" ToolTip="Add every audio file in a folder and its subfolders." />
+                <Button Content="Remove" Tag="&#xE738;" Command="{Binding Splitter.RemoveCommand}" Style="{StaticResource ToolBarButton}" Margin="0,0,4,0" />
+                <Button Content="Clear" Tag="&#xE74D;" Command="{Binding Splitter.ClearCommand}" Style="{StaticResource ToolBarButton}" />
+            </StackPanel>
+            <Button DockPanel.Dock="Right" Content="About" Tag="&#xE946;" Command="{Binding AboutCommand}" Style="{StaticResource ToolBarButton}" />
+        </DockPanel>
+        <Grid>
+            <views:SorterView Visibility="{Binding IsSorterShown, Converter={StaticResource VisibleIfTrue}}" />
+            <views:SplitterView Visibility="{Binding IsSplitterShown, Converter={StaticResource VisibleIfTrue}}" />
+        </Grid>
+    </DockPanel>
+</controls:FluentWindow>
