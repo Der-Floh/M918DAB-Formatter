@@ -29,7 +29,8 @@ public abstract class ToolViewModel : ObservableObject
 
     public bool IsBusy => Activity != Activity.None;
 
-    public bool IsRunning => Activity == Activity.Running;
+    /// <summary>Whether something is going on that shouldn't be stopped by accident, unlike adding files.</summary>
+    public bool IsRunning => Activity is Activity.Installing or Activity.Running;
 
     public double Progress { get; protected set => Set(ref field, value); }
 

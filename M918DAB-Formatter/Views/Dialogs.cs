@@ -10,6 +10,7 @@ internal sealed class Dialogs(Window owner) : IDialogs
 {
     private const string FfmpegDownloadUrl = "https://ffmpeg.org/download.html#build-windows";
 
+    private static readonly string ParagraphBreak = Environment.NewLine + Environment.NewLine;
     private static readonly string AudioPatterns = string.Join(";", AudioFormats.Extensions.Select(extension => "*" + extension));
     private static readonly string AudioFileFilter = $"Audio files ({AudioPatterns.Replace(";", "; ")})|{AudioPatterns}|All files (*.*)|*.*";
 
@@ -40,18 +41,25 @@ internal sealed class Dialogs(Window owner) : IDialogs
 
     public void OpenFfmpegDownload() => IOHelper.OpenUrl(FfmpegDownloadUrl);
 
-    public bool ConfirmStopAndClose(bool isSorting, bool isSplitting)
+    public void ShowInstallError(string reason) => MessageDialog.Show(owner, new Message(
+        MessageKind.Error,
+        "FFmpeg couldn't be installed",
+        string.Join(ParagraphBreak, reason, "Click Download to get FFmpeg from its website instead.")));
+
+    public bool ConfirmStopAndClose(bool isSorting, bool isSplitting, bool isInstalling)
     {
         List<string> paragraphs = [];
         if (isSorting)
             paragraphs.Add("A sort is still running. If you stop now, everything in the folder it's working on is moved back into place, but the drive stays only partly sorted until you sort it again.");
         if (isSplitting)
             paragraphs.Add("A split is still running. If you stop now, the file it's working on isn't split. The parts of finished files stay.");
+        if (isInstalling)
+            paragraphs.Add("FFmpeg is still being installed. If you stop now, you'll have to start the installation again.");
 
         return MessageDialog.Ask(owner, new Message(
             MessageKind.Warning,
             "Still working",
-            string.Join(Environment.NewLine + Environment.NewLine, paragraphs),
+            string.Join(ParagraphBreak, paragraphs),
             AcceptText: "Stop and close",
             DeclineText: "Keep running",
             IsDeclineDefault: true));

@@ -10,11 +10,12 @@ namespace M918DAB_Formatter.Services;
 /// Runs a process synchronously on the calling thread. Its error output needs a thread of the thread pool, so callers
 /// that run several processes at once do it on dedicated threads instead of taking up the pool themselves.
 /// </summary>
-public sealed class ProcessRunner(KillOnCloseJob job) : IProcessRunner
+/// <param name="job">Ends the processes together with the app. Without it, they go on if the app ends unexpectedly.</param>
+public sealed class ProcessRunner(KillOnCloseJob? job = null) : IProcessRunner
 {
     private const int SuccessExitCode = 0;
 
-    private readonly KillOnCloseJob _job = job ?? throw new ArgumentNullException(nameof(job));
+    private readonly KillOnCloseJob? _job = job;
 
     public void Run(string executablePath, IReadOnlyList<string> arguments, Action<Stream> readOutput, CancellationToken cancellationToken = default)
     {
@@ -30,7 +31,7 @@ public sealed class ProcessRunner(KillOnCloseJob job) : IProcessRunner
         var errors = new StringBuilder();
         process.ErrorDataReceived += (_, e) => errors.AppendLine(e.Data);
         process.Start();
-        _job.TryAssign(process);
+        _job?.TryAssign(process);
         process.BeginErrorReadLine();
 
         using (cancellationToken.Register(() => TryKill(process)))

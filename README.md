@@ -34,31 +34,32 @@ Other car stereos and hi-fis that play USB sticks in directory order should bene
 - Copies the audio instead of re-encoding it: fast and without any loss of quality.
 - Numbers the parts (`01 - …`, `02 - …`) so they sort and play in the right order.
 - Shows each file's tags and embedded cover art, and previews where the cuts will be.
+- Installs FFmpeg for you if it's missing.
 
 **Both**
 
 - A Fluent design that follows Windows: light or dark mode, accent color and contrast themes.
 - Shows the progress in the window and on its taskbar button.
 - Remembers your folders and the part length.
-- A single exe of about 350 KB.
+- A single exe of about 360 KB.
 
 ## Requirements
 
 - Windows 10 or 11 with .NET Framework 4.8, which is built into Windows 10 (version 1903 and later) and Windows 11.
 - A USB stick formatted as **FAT32** (or FAT16). The M-918DAB can't read exFAT or NTFS.
-- [FFmpeg](https://ffmpeg.org) (`ffmpeg.exe` and `ffprobe.exe`), for the audio splitter only. The app tells you if it's missing.
+- [FFmpeg](https://ffmpeg.org) (`ffmpeg.exe` and `ffprobe.exe`), for the audio splitter only. If it's missing, the app can install it.
 
 ## Installation
 
 1. Download the latest build from the [Releases](../../releases/latest) page.
 2. Put `M918DAB-Formatter.exe` in a folder of your choice and run the exe. There's no installer; all libraries are embedded in the exe.
-3. To use the audio splitter, install FFmpeg:
+3. The audio splitter needs FFmpeg. If it's missing, the splitter shows a notice, and **Install** downloads and installs it with [winget](https://learn.microsoft.com/windows/package-manager/winget/), the package manager of Windows. You can also run the command yourself:
 
    ```powershell
    winget install Gyan.FFmpeg
    ```
 
-   Alternatively, download a Windows build from [ffmpeg.org](https://ffmpeg.org/download.html#build-windows) and put `ffmpeg.exe` and `ffprobe.exe` in a folder on your `PATH` or next to `M918DAB-Formatter.exe`. If the app is already open, click **Check again**; there's no need to restart it.
+   Without winget, download a Windows build from [ffmpeg.org](https://ffmpeg.org/download.html#build-windows) and put `ffmpeg.exe` and `ffprobe.exe` in a folder on your `PATH` or next to `M918DAB-Formatter.exe`. If the app is already open, click **Check again**; there's no need to restart it.
 
 ## Usage
 
@@ -89,7 +90,7 @@ Good to know:
 
 ### Splitting a long recording
 
-1. Switch to the **Audio splitter**. If FFmpeg is missing, the app says so and offers its download page.
+1. Switch to the **Audio splitter**. If a notice says that FFmpeg isn't installed, click **Install** and wait until the notice is gone. That can take a few minutes, and you can use the file sorter in the meantime.
 2. Drop audio files or folders onto the list, or click **Add files** or **Add folder**. Folders are searched including their subfolders for MP3, WAV, FLAC, AAC, OGG and WMA files. For anything else FFmpeg can read, choose *All files* in the **Add files** dialog.
 3. Set the part length with the slider (1–20 minutes) or type an exact value (1–100 minutes, e.g. `7.5`). It applies to every file in the list.
 4. The list shows how many parts each file will give. Select a file to see where the cuts will be, along with its tags and cover art. Use the arrows below the cover to page through several of them.
@@ -143,6 +144,8 @@ The root folder can't be deleted or renamed, so its entries are moved into a sta
 `FatDirectoryPacker` rules that out. Before anything moves back, it fills every free slot with empty single-slot filler files (`~PAK0000.TMP`, `~PAK0001.TMP`, …). It creates them in batches of eight and stops as soon as none of a batch lands in a gap. From then on, every entry that moves back can only be appended, so the planned order holds. The fillers are deleted afterwards, which leaves free slots in front of the sorted entries that players skip. Fillers left behind by an interrupted run are removed at the start of the next root sort.
 
 ### Splitting audio
+
+If FFmpeg is missing, **Install** runs the `winget` command from [Installation](#installation) without a window. Once winget has finished, `FfmpegLocator` looks for `ffmpeg.exe` and `ffprobe.exe` again, and only finding both counts as a success. It reads the `PATH` from the registry, where winget has just added the new folder, so the app doesn't have to be restarted.
 
 The app starts `ffprobe` and `ffmpeg` directly. `ffprobe` prints a file's duration and tags as JSON, and `ffmpeg` extracts the covers once a file is selected. The split uses FFmpeg's segment muxer with stream copy, roughly:
 
@@ -206,7 +209,11 @@ Empty `~PAK0000.TMP`-style files in the drive root are leftover fillers. The nex
 
 ### The audio splitter says FFmpeg isn't installed
 
-Install it as described under [Installation](#installation) and click **Check again**. `ffprobe.exe` is needed as well as `ffmpeg.exe`.
+Click **Install**. If you've already installed FFmpeg yourself, click **Check again**. The app looks in its own folder and in the folders on your `PATH`, and it needs `ffprobe.exe` as well as `ffmpeg.exe`.
+
+### "FFmpeg couldn't be installed"
+
+The message shows what winget said last, for example that there's no internet connection. If it says that the package is installed already although the app can't find it, run `winget uninstall Gyan.FFmpeg` and click **Install** again. If winget isn't on your PC, install the *App Installer* from the Microsoft Store, or click **Download** and set up FFmpeg yourself as described under [Installation](#installation).
 
 ### A file fails to split
 
@@ -222,7 +229,7 @@ If the PC lost power or the app was killed during a split, a `~split-xxxxxxxx` f
 
 ## Credits
 
-- [FFmpeg](https://ffmpeg.org) does all the audio work. It isn't bundled; you install it separately.
+- [FFmpeg](https://ffmpeg.org) does all the audio work. It isn't bundled. The build that the app installs comes from [gyan.dev](https://www.gyan.dev/ffmpeg/builds/).
 - [PresentationFramework.Fluent](https://github.com/craq47/PresentationFramework.Fluent-NET48) (MIT) by craq47 brings the Fluent theme of [WPF](https://github.com/dotnet/wpf) (MIT) to .NET Framework 4.8.
 - [Costura.Fody](https://github.com/Fody/Costura) (MIT) packs all dependencies into the exe.
 - [PolySharp](https://github.com/Sergio0694/PolySharp) (MIT) makes current C# features work on .NET Framework.

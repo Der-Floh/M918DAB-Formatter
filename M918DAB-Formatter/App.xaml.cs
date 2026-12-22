@@ -49,7 +49,7 @@ public sealed partial class App : Application
 
         var processRunner = new ProcessRunner(_job!);
         var sorter = new SorterViewModel(new DriveReader(), new FolderSorter(), settings, dialogs);
-        var splitter = new SplitterViewModel(new FfmpegLocator(), new AudioFileCollector(), new AudioReader(processRunner), new AudioSplitter(processRunner), settings, dialogs);
+        var splitter = new SplitterViewModel(new FfmpegLocator(), new FfmpegInstaller(new ProcessRunner()), new AudioFileCollector(), new AudioReader(processRunner), new AudioSplitter(processRunner), settings, dialogs);
         return new MainViewModel(sorter, splitter, AboutInfoFactory.Create(), dialogs);
     }
 

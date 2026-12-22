@@ -20,5 +20,7 @@ public interface IDialogs
 
     void OpenFfmpegDownload();
 
-    bool ConfirmStopAndClose(bool isSorting, bool isSplitting);
+    void ShowInstallError(string reason);
+
+    bool ConfirmStopAndClose(bool isSorting, bool isSplitting, bool isInstalling);
 }

@@ -12,6 +12,12 @@ internal static class StatusTexts
     public const string SortFailed = "The sort didn't finish.";
     public const string Interrupted = "An earlier sort was interrupted. Sort again to put everything back in place.";
 
+    public const string InstallingFfmpeg = "Downloading and installing FFmpeg. This can take a few minutes...";
+    public const string FfmpegInstalled = "FFmpeg is installed. " + AddFiles;
+    public const string FfmpegNotInstalled = "FFmpeg couldn't be installed.";
+    public const string InstallStopped = "Stopped. FFmpeg isn't installed.";
+    public const string FfmpegNotFound = "winget has finished, but ffmpeg.exe and ffprobe.exe still can't be found.";
+
     public const string AddFiles = "Add audio files to get started.";
     public const string Searching = "Looking for audio files...";
     public const string AddingStopped = "Stopped. No files were added.";
@@ -43,6 +49,8 @@ internal static class StatusTexts
     }
 
     public static string Sorting(double fraction) => $"Sorting... {fraction:P0} · Don't unplug the drive.";
+
+    public static string WingetNotStarted(string reason) => $"winget, the package manager of Windows, couldn't be started: {reason}. It's part of the App Installer from the Microsoft Store.";
 
     public static string Found(int count) => $"{Searching} {count:N0} found";
 

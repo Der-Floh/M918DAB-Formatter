@@ -13,14 +13,16 @@ public sealed class SplitterViewModel : ToolViewModel
     private static readonly TimeSpan ProgressInterval = TimeSpan.FromMilliseconds(100);
 
     private readonly IFfmpegLocator _ffmpegLocator;
+    private readonly IFfmpegInstaller _ffmpegInstaller;
     private readonly IAudioFileCollector _fileCollector;
     private readonly IAudioReader _audioReader;
     private readonly IAudioSplitter _splitter;
     private readonly IDialogs _dialogs;
 
-    public SplitterViewModel(IFfmpegLocator ffmpegLocator, IAudioFileCollector fileCollector, IAudioReader audioReader, IAudioSplitter splitter, SettingsViewModel settings, IDialogs dialogs) : base(StatusTexts.AddFiles)
+    public SplitterViewModel(IFfmpegLocator ffmpegLocator, IFfmpegInstaller ffmpegInstaller, IAudioFileCollector fileCollector, IAudioReader audioReader, IAudioSplitter splitter, SettingsViewModel settings, IDialogs dialogs) : base(StatusTexts.AddFiles)
     {
         _ffmpegLocator = ffmpegLocator ?? throw new ArgumentNullException(nameof(ffmpegLocator));
+        _ffmpegInstaller = ffmpegInstaller ?? throw new ArgumentNullException(nameof(ffmpegInstaller));
         _fileCollector = fileCollector ?? throw new ArgumentNullException(nameof(fileCollector));
         _audioReader = audioReader ?? throw new ArgumentNullException(nameof(audioReader));
         _splitter = splitter ?? throw new ArgumentNullException(nameof(splitter));
@@ -36,6 +38,7 @@ public sealed class SplitterViewModel : ToolViewModel
         RemoveCommand = new RelayCommand(RemoveSelected, () => !IsBusy && SelectedRows.Count > 0);
         ClearCommand = new RelayCommand(Clear, () => !IsBusy && HasFiles);
         ShowInFolderCommand = new RelayCommand(ShowInFolder, () => SelectedRows.Count == 1);
+        InstallFfmpegCommand = new RelayCommand(async () => await InstallFfmpegAsync(), () => !IsBusy);
         DownloadFfmpegCommand = new RelayCommand(_dialogs.OpenFfmpegDownload);
         FindFfmpegCommand = new RelayCommand(FindFfmpeg);
     }
@@ -49,6 +52,8 @@ public sealed class SplitterViewModel : ToolViewModel
     public ICommand ClearCommand { get; }
 
     public ICommand ShowInFolderCommand { get; }
+
+    public ICommand InstallFfmpegCommand { get; }
 
     public ICommand DownloadFfmpegCommand { get; }
 
@@ -113,6 +118,63 @@ public sealed class SplitterViewModel : ToolViewModel
         await WorkAsync(Activity.Running, async cancellationToken => failedCount = await SplitWaitingAsync(cancellationToken));
         if (failedCount > 0)
             _dialogs.WarnAboutFailedSplits(failedCount);
+    }
+
+    private async Task InstallFfmpegAsync()
+    {
+        string? error = null;
+        await WorkAsync(Activity.Installing, async cancellationToken => error = await InstallFfmpegAsync(cancellationToken));
+        if (error is not null)
+            _dialogs.ShowInstallError(error);
+    }
+
+    /// <summary>
+    /// Installs FFmpeg and looks for it afterwards. Only that counts, because winget also reports an error if FFmpeg is
+    /// installed already.
+    /// </summary>
+    /// <returns>Why FFmpeg isn't there, or <see langword="null"/> if it is or the installation was stopped.</returns>
+    private async Task<string?> InstallFfmpegAsync(CancellationToken cancellationToken)
+    {
+        IsIndeterminate = true;
+        ShowStatus(StatusTexts.InstallingFfmpeg);
+        var error = await RunInstallerAsync(cancellationToken);
+        FindFfmpeg();
+        if (!IsFfmpegMissing)
+        {
+            ShowStatus(StatusTexts.FfmpegInstalled, StatusKind.Success);
+            return null;
+        }
+
+        if (cancellationToken.IsCancellationRequested)
+        {
+            ShowStatus(StatusTexts.InstallStopped);
+            return null;
+        }
+
+        ShowStatus(StatusTexts.FfmpegNotInstalled, StatusKind.Error);
+        return error ?? StatusTexts.FfmpegNotFound;
+    }
+
+    /// <returns>What went wrong, or <see langword="null"/> if winget reported no error or was stopped.</returns>
+    private async Task<string?> RunInstallerAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Task.Run(() => _ffmpegInstaller.Install(cancellationToken), cancellationToken);
+            return null;
+        }
+        catch (OperationCanceledException)
+        {
+            return null;
+        }
+        catch (ProcessFailedException ex)
+        {
+            return ex.Message;
+        }
+        catch (Win32Exception ex)
+        {
+            return StatusTexts.WingetNotStarted(ex.Message);
+        }
     }
 
     private void Settings_PropertyChanged(object sender, PropertyChangedEventArgs e)

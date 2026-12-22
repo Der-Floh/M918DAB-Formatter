@@ -59,7 +59,8 @@ public sealed partial class MainWindow : FluentWindow
             return;
 
         _isClosing = true;
-        if (_dialogs.ConfirmStopAndClose(_viewModel.Sorter.IsRunning, _viewModel.Splitter.IsRunning))
+        var splitterActivity = _viewModel.Splitter.Activity;
+        if (_dialogs.ConfirmStopAndClose(_viewModel.Sorter.IsRunning, splitterActivity == Activity.Running, splitterActivity == Activity.Installing))
             await StopAndCloseAsync();
         else
             _isClosing = false;

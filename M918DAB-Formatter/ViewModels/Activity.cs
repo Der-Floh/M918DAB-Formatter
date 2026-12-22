@@ -4,5 +4,6 @@ public enum Activity
 {
     None,
     Adding,
+    Installing,
     Running
 }
