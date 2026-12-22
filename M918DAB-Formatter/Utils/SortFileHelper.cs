@@ -35,6 +35,26 @@ public static class SortFileHelper
         return ReorderByAlphabeticalCopyOrder(root!, true, true, false, true, progressCallback, cancellationToken);
     }
 
+    /// <summary>Whether <see cref="SortFiles"/> would leave a folder with these entries as it is.</summary>
+    /// <param name="entries">The folder's entries in on-disk order.</param>
+    public static bool IsInOrder(IReadOnlyList<FatDirectoryEntry> entries)
+    {
+        if (HasLeftovers(entries))
+            return false;
+
+        var movable = entries.Where(entry => !IsSkipped(entry)).ToList();
+        var main = movable.Where(entry => !BelongsAtEnd(entry.Name, entry.Attributes)).OrderBy(entry => entry.Name, NaturalFileNameComparer.Instance);
+        var end = movable.Where(entry => BelongsAtEnd(entry.Name, entry.Attributes)).OrderByDescending(entry => entry.IsDirectory);
+        return main.Concat(end).Select(entry => entry.EntryOffset).SequenceEqual(movable.Select(entry => entry.EntryOffset));
+    }
+
+    /// <summary>Whether an interrupted sort left something behind in a folder with these entries. The next sort cleans it up.</summary>
+    public static bool HasLeftovers(IReadOnlyList<FatDirectoryEntry> entries) =>
+        entries.Any(entry => entry.IsDirectory ? IsStage(entry.Name) : FatDirectoryPacker.IsFiller(entry.Name));
+
+    /// <summary>Whether the entry is a system folder, which is neither moved nor sorted.</summary>
+    public static bool IsSkipped(FatDirectoryEntry entry) => entry.IsDirectory && IsReservedDirectory(entry.Name);
+
     public static int ReorderByAlphabeticalCopyOrder(string folderPath, bool recursive = false, bool orderDirectoriesToo = false, bool includeHiddenAndSystem = false, bool allowRoot = false, Action<double, int>? progressCallback = null, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(folderPath))
@@ -374,14 +394,7 @@ public static class SortFileHelper
 
         foreach (var p in paths)
         {
-            var name = Path.GetFileName(p);
-            var attrs = File.GetAttributes(p);
-
-            var isHiddenAttr = (attrs & (FileAttributes.Hidden | FileAttributes.System)) != 0;
-            var isReservedByName = ReservedFileNames.Contains(name, StringComparer.OrdinalIgnoreCase);
-            var isReservedByPrefix = ReservedFilePrefixes.Any(pre => name.StartsWith(pre, StringComparison.Ordinal));
-
-            if (isHiddenAttr || isReservedByName || isReservedByPrefix)
+            if (BelongsAtEnd(Path.GetFileName(p), File.GetAttributes(p)))
                 hidden.Add(p);
             else
                 main.Add(p);
@@ -389,6 +402,11 @@ public static class SortFileHelper
 
         return (main.ToArray(), hidden.ToArray());
     }
+
+    private static bool BelongsAtEnd(string name, FileAttributes attributes) =>
+        (attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0
+        || ReservedFileNames.Contains(name, StringComparer.OrdinalIgnoreCase)
+        || ReservedFilePrefixes.Any(prefix => name.StartsWith(prefix, StringComparison.Ordinal));
 
     private static void TryMove(string src, string dst, bool isDir, ProgressState ps)
     {

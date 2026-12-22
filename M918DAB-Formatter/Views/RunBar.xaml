@@ -1,0 +1,46 @@
+<UserControl x:Class="M918DAB_Formatter.Views.RunBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:viewModels="clr-namespace:M918DAB_Formatter.ViewModels"
+             xmlns:views="clr-namespace:M918DAB_Formatter.Views"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance viewModels:ToolViewModel}">
+    <Border Style="{StaticResource Card}" Padding="16,12" Margin="0">
+        <DockPanel>
+            <Button DockPanel.Dock="Right" MinWidth="130" Margin="16,0,0,0" Command="{Binding RunOrStopCommand}" ContentTemplate="{StaticResource GlyphAndText}">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+                        <Setter Property="Content" Value="{Binding RunText, RelativeSource={RelativeSource AncestorType=views:RunBar}}" />
+                        <Setter Property="Tag" Value="{Binding RunGlyph, RelativeSource={RelativeSource AncestorType=views:RunBar}}" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                                <Setter Property="Content" Value="Stop" />
+                                <Setter Property="Tag" Value="&#xE71A;" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{Binding StatusText}" ToolTip="{Binding StatusText}" Margin="0,0,0,8">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource Label}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding StatusKind}" Value="{x:Static viewModels:StatusKind.Success}">
+                                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding StatusKind}" Value="{x:Static viewModels:StatusKind.Error}">
+                                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <ProgressBar Maximum="1" Value="{Binding Progress, Mode=OneWay}" IsIndeterminate="{Binding IsIndeterminate, Mode=OneWay}" AutomationProperties.Name="Progress" />
+            </StackPanel>
+        </DockPanel>
+    </Border>
+</UserControl>

@@ -5,22 +5,48 @@
     <TargetFramework>net48</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
-    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>M918DAB_Formatter</RootNamespace>
     <ApplicationIcon>Resources\Kenwood-HiFi-Icon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- By default Fody only runs after compiling, so a build without changes copies the embedded libraries next to the exe. -->
+    <FodyAfterTargets>AfterCompile</FodyAfterTargets>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Product>M-918DAB Formatter</Product>
+    <AssemblyTitle>M-918DAB Formatter</AssemblyTitle>
+    <Description>Gets USB sticks ready for the Kenwood M-918DAB: sorts the playback order and splits long recordings.</Description>
+    <Copyright>Copyright © 2026 Der_Floh</Copyright>
+    <Version>0.0.0</Version>
+    <NeutralLanguage>en</NeutralLanguage>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="Resources\Kenwood-HiFi-Icon.ico" />
+    <EmbeddedResource Include="..\LICENSE.txt" LogicalName="M918DAB_Formatter.LICENSE.txt" Visible="false" />
+    <EmbeddedResource Include="..\THIRD-PARTY-NOTICES.txt" LogicalName="M918DAB_Formatter.THIRD-PARTY-NOTICES.txt" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Runtime.Serialization" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="System.IO" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Costura.Fody" Version="6.2.0">
       <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="FFMpegCore" Version="5.4.0" />
+    <PackageReference Include="PolySharp" Version="1.17.1">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="PresentationFramework.Fluent" Version="1.0.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -37,5 +63,7 @@
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
   </ItemGroup>
+
+  <Import Project="TrimFluentTheme.targets" />
 
 </Project>
