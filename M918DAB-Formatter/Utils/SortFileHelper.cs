@@ -240,11 +240,17 @@ public static class SortFileHelper
 
     private static void ReplaceWithStage(string current, string stage, ProgressState ps)
     {
+        if (Directory.EnumerateFileSystemEntries(current).Any())
+            throw new IOException($"Something in {current} couldn't be moved, usually because another program has it open. Close that program and sort again.");
+
+        var attributes = File.GetAttributes(current);
+        TryClearAttributes(current, FileAttributes.ReadOnly);
         Directory.Delete(current, recursive: false);
         ps.Step();
 
         TryClearAttributes(stage, FileAttributes.Hidden | FileAttributes.System);
         Directory.Move(stage, current);
+        TrySetAttributes(current, attributes);
         ps.Step();
     }
 

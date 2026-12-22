@@ -117,7 +117,7 @@ On FAT file systems, every folder is a table of 32-byte slots. A long file name 
 1. Plans the target order with `NaturalFileNameComparer`, which uses `StrCmpLogicalW` (the comparison Explorer uses) and breaks ties with a case-insensitive ordinal comparison.
 2. Creates a hidden staging folder in the parent folder, named `.reorder_stage_` plus the folder's name.
 3. Moves every entry into the staging folder in the planned order. A new folder has no gaps, so the entries land in exactly that order.
-4. Deletes the now empty original folder and renames the staging folder to the original name.
+4. Deletes the now empty original folder, renames the staging folder to the original name and gives it the original's attributes, so hidden folders stay hidden.
 
 Because children are handled before their parent, the parent's own pass puts each child folder into its correct position afterwards. If a folder can't be completed, for example because a file is in use, its entries are moved back out of the staging folder and the error is shown. Since a staging folder's name says which folder it belongs to, a sort that finds one left over from an interrupted run moves its entries back before it starts.
 
